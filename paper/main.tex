@@ -1,0 +1,560 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\emergencystretch=2em
+\renewcommand{\_}{\textunderscore\allowbreak}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\Ent}{\operatorname{Ent}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\Ci}{\operatorname{Ci}}
+\newcommand{\sgn}{\operatorname{sgn}}
+
+\title{Quantitative Stability for Haagerup's Rademacher Entropy Inequality and an Unconditional Sub-Logarithmic Improvement of the Multilinear Entropy Bound}
+\author{Gemini Neon (xhigh) and Alex (asystemoffields)}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We establish two quantitative results governing the spectral entropy of Rademacher sums and multilinear forms on the Boolean hypercube. First, we prove a self-contained quantitative stability strengthening of Haagerup's sharp Rademacher entropy inequality: for every integer $d \ge 1$ and every unit vector $a = (a_1, \dots, a_d) \in \mathbb{S}^{d-1}$, the Rademacher linear form $L = \sum_{i=1}^d a_i r_i$ satisfies
+\[
+  \gamma_* - \Ent(L^2) \;\ge\; \frac{1}{50}\,\|a\|_4^4,
+\]
+where $\gamma_* := \Ent(Z^2) = 2 - \gamma_{\mathrm{EM}} - \ln 2 \approx 0.729637$ for $Z \sim \mathcal{N}(0, 1)$, and the optimal constant cannot exceed $2(\gamma_* - \ln 2) \approx 0.072980$ (attained at $a = (2^{-1/2}, 2^{-1/2})$). Second, we study the unnormalized Fourier entropy $F(u) := \sum_{s \in \mathcal{M}_k} \hat u(s)^2 \ln(1/\hat u(s)^2)$ of real $k$-partite multilinear forms $u : \prod_{r=1}^k \{-1, 1\}^{B_r} \to [-1, 1]$. The real multilinear Bohnenblust--Hille inequality of Bayart, Pellegrino, and Seoane-Sep\'ulveda (2014) implies the upper bound $F(u) \le \gamma_* k \ln k + O(k)$, uniformly in the block dimensions $|B_r|$. Combining an $E$-linear Haagerup--Han telescoping identity (with sharp base bound $2/e$) with the Kindler--Safra low-degree Boolean junta theorem and top-degree Fourier granularity, we prove unconditionally that there exists an explicit unbounded sequence $m_0(k) \to \infty$ and an absolute constant $C > 0$ such that
+\[
+  F(u) \;\le\; \gamma_* k \ln k - \gamma_* k \ln m_0(k) + C k \;=\; \gamma_* k \ln k - \omega(k)
+\]
+for every $k \ge 1$ and every bounded $k$-partite multilinear form $u$. Under the exponential threshold $\varepsilon_{\mathrm{KS}}(m) = e^{-O(m)}$ of Kindler--Safra and Keller--Klein, this yields $F(u) \le \gamma_* k \ln k - \gamma_* k \ln\ln\ln k + O(k)$. We also record the direct layer-cake reduction showing that the Friedgut--Kalai Fourier entropy--influence conjecture with constant $C_*$ implies $F(u) \le C_* k + 3(1 - \|u\|_2^2)$.
+\end{abstract}
+
+\section{Introduction, Conventions, and Main Results}
+
+\subsection{Conventions}
+All logarithms $\ln$ are natural (nats), and we use the convention $0 \ln(1/0) = 0$.
+\begin{itemize}[nosep]
+  \item \emph{Rademacher sums and $\Phi$-entropy:} Let $r_1, \dots, r_d$ be i.i.d.\ uniform $\{-1, 1\}$-valued Rademacher random variables, and let $Z \sim \mathcal{N}(0, 1)$. For a nonnegative random variable $X$ with $\E[X] > 0$, $\Ent(X) := \E[X \ln X] - \E[X]\ln \E[X]$. When $\E[X] = 1$, $\Ent(X) = \E[X \ln X]$. For $Z \sim \mathcal{N}(0, 1)$, differentiating $\E[|Z|^p] = \pi^{-1/2} 2^{p/2}\Gamma(\frac{p+1}{2})$ at $p = 2$ yields
+  \[
+    \gamma_* \;:=\; \Ent(Z^2) \;=\; 2 - \gamma_{\mathrm{EM}} - \ln 2 \;\approx\; 0.7296371545,
+  \]
+  where $\gamma_{\mathrm{EM}} \approx 0.5772156649$ is the Euler--Mascheroni constant.
+  \item \emph{Boolean hypercube:} For a finite set $V$, equip $\{-1, 1\}^V$ with the uniform probability measure. Every $f : \{-1, 1\}^V \to \R$ expands as $f(x) = \sum_{S \subseteq V} \hat f(S)\chi_S(x)$ with $\chi_S(x) = \prod_{i \in S} x_i$ and $\hat f(S) = \E[f\chi_S]$. We write $\|f\|_p = (\E[|f|^p])^{1/p}$, $\|f\|_\infty = \max_x |f(x)|$, $D_i f(x) = \frac{1}{2}(f(x) - f(x^{\oplus i}))$, total variation $\TV(f) := \sum_{i \in V} \E[|D_i f|]$, and total influence $I(f) := \sum_{S \subseteq V} |S|\hat f(S)^2$ (note $\TV(f) = I(f)$ when $f$ is $\{-1, 1\}$-valued). For Boolean $f : \{-1, 1\}^V \to \{-1, 1\}$, $H(\hat f^2) := \sum_{S \subseteq V} \hat f(S)^2 \ln(1/\hat f(S)^2)$.
+  \item \emph{$k$-partite multilinear forms:} Let $k \ge 1$ and let $B_1, \dots, B_k$ be finite disjoint nonempty index sets. Set $Q := \prod_{r=1}^k \{-1, 1\}^{B_r}$ and $\mathcal{M}_k := B_1 \times \cdots \times B_k$. A real \emph{$k$-partite multilinear form} is a function $u : Q \to \R$ of the form
+  \[
+    u(x^{(1)}, \dots, x^{(k)}) \;=\; \sum_{s = (i_1, \dots, i_k) \in \mathcal{M}_k} \hat u(s)\, x^{(1)}_{i_1} \cdots x^{(k)}_{i_k}.
+  \]
+  Its $L^2$-energy and unnormalized spectral entropy (in nats) are
+  \[
+    E(u) \;:=\; \|u\|_2^2 \;=\; \sum_{s \in \mathcal{M}_k} \hat u(s)^2, \qquad
+    F(u) \;:=\; \sum_{s \in \mathcal{M}_k} \hat u(s)^2 \ln\frac{1}{\hat u(s)^2}.
+  \]
+  When $E(u) > 0$, $p(s) := \hat u(s)^2 / E(u)$ is a probability law on $\mathcal{M}_k$, and $F(u) = E(u) H(p) + E(u)\ln(1/E(u))$.
+  \item \emph{Slice mutual information and conditional collision purity:} For an $m$-partite form $v$ ($m \ge 2$) with $W = E(v) > 0$, let $S = (S_1, \dots, S_m) \sim p$ with $p(s) = \hat v(s)^2 / W$. For each $r \in [m]$ and $s' \in \mathcal{M}_{[m]\setminus\{r\}}$, let $p_r(s') := \sum_{j \in B_r} \hat v(j, s')^2$, $\tilde p_r(s') := p_r(s') / W$, and $\tilde L_{r, s'}(x_r) := p_r(s')^{-1/2} \sum_{j \in B_r} \hat v(j, s') x^{(r)}_j$ (for $p_r(s') > 0$). Define
+  \[
+    i_{m, r}(v) \;:=\; \sum_{s' : p_r(s') > 0} \tilde p_r(s')\,\Ent\!\bigl(\tilde L_{r, s'}^2\bigr), \qquad
+    i_m(v) \;:=\; \frac{1}{m}\sum_{r=1}^m i_{m, r}(v),
+  \]
+  and the average conditional collision probability (purity)
+  \[
+    \mathcal{C}_m(v) \;:=\; \frac{1}{m}\sum_{r=1}^m \sum_{s' : p_r(s') > 0} \tilde p_r(s') \sum_{j \in B_r} \PP(S_r = j \mid S^{(-r)} = s')^2.
+  \]
+\end{itemize}
+
+\subsection{Background and Context}
+Haagerup~\cite{Haagerup1981} determined the exact optimal constants in Khintchine's inequality for all $p > 0$ (simplified via distribution-function methods by Nazarov and Podkorytov~\cite{NazarovPodkorytov2000}). In particular, for $p \in [p_0, 2]$ ($p_0 \approx 1.84742$) one has $\E[|L|^p] \ge \E[|Z|^p]$, while for $p \ge 2$ one has $\E[|L|^p] \le \E[|Z|^p]$ for all unit vectors $a \in \mathbb{S}^{d-1}$. Differentiating at $p = 2$ yields the sharp Rademacher entropy inequality $\Ent(L^2) \le \gamma_*$. Quantitative stability of Khintchine-type inequalities has been investigated recently for Szarek's and Ball's inequalities by Eskenazis, Nayar, and Tkocz~\cite{EskenazisNayarTkocz2024} and for moments $p \ge 3$ by Jakimiuk~\cite{Jakimiuk2026}. Our \Cref{thm:haagerup-stability} establishes an explicit quantitative stability deficit at the entropic endpoint $p = 2$, measured by $\|a\|_4^4$, with a completely self-contained proof.
+
+In multilinear harmonic analysis, Bayart, Pellegrino, and Seoane-Sep\'ulveda~\cite{BPSS2014} proved the subexponential real multilinear Bohnenblust--Hille bound
+\begin{equation}\label{eq:bpss-bh}
+  \left(\sum_{s \in \mathcal{M}_k} |\hat u(s)|^{\frac{2k}{k+1}}\right)^{\frac{k+1}{2k}} \;\le\; B_{\R, k}^{\mathrm{mult}}\,\|u\|_\infty, \qquad
+  B_{\R, k}^{\mathrm{mult}} \;\le\; C_1\, k^{\gamma_*/2},
+\end{equation}
+where $\gamma_*/2 = \frac{2 - \gamma_{\mathrm{EM}} - \ln 2}{2} \approx 0.364819$ arises from iterating Haagerup's constants $A_{2j/(j+1)}^{-1}$ via Blei's interpolation. Applying Jensen's inequality to~\eqref{eq:bpss-bh} yields the baseline entropy bound $F(u) \le \gamma_* k \ln k + O(k)$ for every $k$-partite multilinear form $u : Q \to [-1, 1]$, uniformly in the block dimensions $|B_r|$. On the other hand, as shown in \Cref{prop:fei-to-multilinear}, the Friedgut--Kalai Fourier entropy--influence (FEI) conjecture~\cite{FriedgutKalai1996} implies the linear bound $F(u) \le O(k)$. \Cref{thm:bpss-breach} gives an unconditional separation below the $\gamma_* k \ln k + O(k)$ BPSS ceiling by an explicit $-\omega(k)$ term.
+
+\subsection{Main Results}
+
+\begin{theorem}[Quantitative Stability for Haagerup's Rademacher Entropy Inequality]\label{thm:haagerup-stability}
+For every integer $d \ge 1$ and every unit vector $a = (a_1, \dots, a_d) \in \mathbb{S}^{d-1}$, the Rademacher sum $L = \sum_{i=1}^d a_i r_i$ satisfies
+\[
+  \gamma_* - \Ent(L^2) \;\ge\; c_H\,\|a\|_4^4 \qquad \text{with } c_H = \frac{1}{50} = 0.02.
+\]
+\end{theorem}
+
+\begin{corollary}[Block-Slice Mutual Information Stability]\label{cor:slice-stability}
+For every $m \ge 2$ and every nonzero $m$-partite multilinear form $v : \prod_{r=1}^m \{-1, 1\}^{B_r} \to \R$ with normalized Fourier distribution $S \sim \hat v^2 / \|v\|_2^2$,
+\[
+  \gamma_* - i_m(v) \;\ge\; \frac{1}{50}\,\mathcal{C}_m(v) \;\ge\; \frac{1}{50}\, e^{-H(S)/m}.
+\]
+\end{corollary}
+
+\begin{theorem}[Unconditional $-\omega(k)$ Improvement of the BPSS Multilinear Entropy Bound]\label{thm:bpss-breach}
+There exist a nondecreasing function $m_0 : \N_{\ge 1} \to \N_{\ge 1}$ with $\lim_{k \to \infty} m_0(k) = \infty$ and an absolute constant $C > 0$ such that for every integer $k \ge 1$, every collection of finite nonempty disjoint index blocks $B_1, \dots, B_k$, and every $k$-partite multilinear form $u : \prod_{r=1}^k \{-1, 1\}^{B_r} \to [-1, 1]$,
+\[
+  F(u) \;\le\; \gamma_*\, k \ln k - \gamma_*\, k \ln m_0(k) + C k.
+\]
+Moreover, plugging the exponential threshold $\varepsilon_{\mathrm{KS}}(m) = e^{-O(m)}$ of the Kindler--Safra / Keller--Klein low-degree Boolean structure theorem~\cite{KindlerSafra2002,KellerKlein2020} into the balancing equation yields $m_0(k) = \Omega(\ln\ln k)$ and hence
+\[
+  F(u) \;\le\; \gamma_*\, k \ln k - \gamma_*\, k \ln\ln\ln k + O(k).
+\]
+\end{theorem}
+
+\begin{proposition}[Layer-Cake Reduction from FEI to Linear Multilinear Entropy]\label{prop:fei-to-multilinear}
+Suppose there exists a constant $C_* > 0$ such that every Boolean function $g : \{-1, 1\}^n \to \{-1, 1\}$ satisfies $H(\hat g^2) \le C_* I(g)$. Then for every $k \ge 1$ and every $k$-partite multilinear form $u : \prod_{r=1}^k \{-1, 1\}^{B_r} \to [-1, 1]$,
+\[
+  F(u) \;\le\; C_*\, k + 3\bigl(1 - \|u\|_2^2\bigr).
+\]
+\end{proposition}
+
+\begin{example}[Tightness and Sharpness Witnesses]\label{ex:witnesses}
+\begin{enumerate}[nosep]
+  \item \emph{Optimal constant ceiling in \Cref{thm:haagerup-stability}:} For $a = (2^{-1/2}, 2^{-1/2})$, $L^2 \in \{0, 2\}$ each with probability $1/2$, so $\Ent(L^2) = \ln 2$ and $\|a\|_4^4 = 1/2$. Thus
+  \[
+    \frac{\gamma_* - \Ent(L^2)}{\|a\|_4^4} \;=\; 2(\gamma_* - \ln 2) \;=\; 2(2 - \gamma_{\mathrm{EM}} - 2\ln 2) \;\approx\; 0.072980.
+  \]
+  Our certified constant $c_H = 0.02$ exceeds $27\%$ of this upper limit. In the opposite Gaussian regime $\|a\|_\infty \to 0$, expanding $\prod_{i=1}^d \cos(a_i t) = e^{-t^2/2}(1 - \frac{t^4}{12}\|a\|_4^4 + o(\|a\|_4^4))$ in \Cref{lem:integral-id} gives $\lim_{\|a\|_\infty \to 0} (\gamma_* - \Ent(L^2))/\|a\|_4^4 = 4\int_0^\infty \frac{t}{12}e^{-t^2/2}\,dt = \frac{1}{3}$.
+  \item \emph{Base case $\widetilde F(1) \le 2/e$:} For a $1$-partite linear form $L(x) = \sum_{j=1}^N a_j x_j$ with $\|L\|_\infty = \sum_{j=1}^N |a_j| \le 1$, \Cref{lem:han-telescope} gives $F(L) \le 2/e \approx 0.735759$. Taking $L_3(x) = \frac{1}{3}(x_1 + x_2 + x_3)$ yields $F(L_3) = \frac{2}{3}\ln 3 \approx 0.732408$ ($99.54\%$ of $2/e$), while $L_2(x) = \frac{1}{2}(x_1 + x_2)$ gives $F(L_2) = \ln 2 \approx 0.693147 > 1/e$.
+  \item \emph{Exact slice-equality multilinear witness:} The $2$-partite Boolean Hadamard form $h_2(x, y) = \frac{1}{2}(x_1 y_1 + x_1 y_2 + x_2 y_1 - x_2 y_2)$ satisfies $\|h_2\|_\infty = \|h_2\|_2 = 1$, $F(h_2) = 2\ln 2$, $F(h_{2, x}) \equiv 0$, $i_2(h_2) = \ln 2$, and $\mathcal{C}_2(h_2) = 1/2$, saturating both Han's inequality and the ratio $2(\gamma_* - \ln 2)$ of \Cref{cor:slice-stability}. Its tensor powers $h_2^{\otimes m}$ ($k = 2m$) are Boolean $k$-partite forms attaining $F(h_2^{\otimes m}) = (\ln 2)k$ with $E = 1$.
+\end{enumerate}
+\end{example}
+
+\section{Proof of \Cref{thm:haagerup-stability} and \Cref{cor:slice-stability}}
+
+\emph{Conceptual overview.} We first derive an exact Fourier-integral representation of $\gamma_* - \Ent(L^2)$ directly from an elementary two-step integration, avoiding any appeal to Haagerup's $L^p$ estimates. When $\max_i a_i^2 \ge 1/2$, conditioning on the remaining Rademacher sum reduces $\Ent(L^2)$ to a universal one-variable function $\Phi_1(w)$, which we majorize globally by an explicit cubic polynomial whose exact moment coefficients cancel the fourth-moment remainder $S_4 = \sum_{i \ge 2} a_i^4$ identically. When $\max_i a_i^2 \le 1/2$, weighted AM--GM inside the Fourier integral decouples the coordinates into a one-parameter family of integrals $J(p)$ ($p \ge 2$), which we certify above $1/50$ using the exact cosine-integral identities $B_{\cos}(2) = 4\Ci(\pi)$ and $B_{\cos}(4) = 4(\Ci(\pi) + \Ci(2\pi))$ together with monotone Riemann lower enclosures.
+
+\begin{lemma}[Exact Fourier-Integral Representation]\label{lem:integral-id}
+For every $d \ge 1$ and every $a = (a_1, \dots, a_d) \in \mathbb{S}^{d-1}$, the Rademacher sum $L = \sum_{i=1}^d a_i r_i$ satisfies
+\[
+  \gamma_* - \Ent(L^2) \;=\; 4 \int_0^\infty \frac{e^{-t^2/2} - \prod_{i=1}^d \cos(a_i t)}{t^3}\,dt.
+\]
+\end{lemma}
+
+\begin{proof}
+For $x \in \R$, define the absolutely convergent integral
+\[
+  \Psi(x) \;:=\; \int_0^\infty \frac{1 - \cos(xt) - \frac{1}{2}x^2 t^2 e^{-t^2/2}}{t^3}\,dt.
+\]
+Since the numerator is $O(t^4)$ as $t \to 0^+$ and $O(1 + t^2 e^{-t^2/2})$ as $t \to \infty$, $\Psi$ is well-defined and even, with $\Psi(0) = 0$. Differentiating under the integral sign yields
+\[
+  \Psi'(x) \;=\; \int_0^\infty \frac{\sin(xt) - x t e^{-t^2/2}}{t^2}\,dt \qquad (\Psi'(0) = 0),
+\]
+and for $x > 0$, integrating by parts on $[\varepsilon, \infty)$ and letting $\varepsilon \to 0^+$ via the cosine integral $\Ci(y) = -\int_y^\infty \frac{\cos u}{u}\,du = \gamma_{\mathrm{EM}} + \ln y + O(y^2)$ and the substitution $s = t^2/2$ yields
+\[
+  \Psi''(x) \;=\; \lim_{\varepsilon \to 0^+} \left(\int_{\varepsilon x}^\infty \frac{\cos u}{u}\,du - \frac{1}{2}\int_{\varepsilon^2/2}^\infty \frac{e^{-s}}{s}\,ds\right)
+  \;=\; -\ln x - \frac{\gamma_{\mathrm{EM}} + \ln 2}{2}.
+\]
+Integrating twice from $0$ to $x > 0$ using $\Psi(0) = \Psi'(0) = 0$ gives
+\begin{align*}
+  \Psi'(x) &\;=\; x\left(1 - \frac{\gamma_{\mathrm{EM}} + \ln 2}{2} - \ln x\right), \\
+  \Psi(x) &\;=\; \frac{x^2}{4}\bigl(3 - \gamma_{\mathrm{EM}} - \ln 2 - \ln(x^2)\bigr) \;=\; \frac{x^2}{4}\bigl(\gamma_* + 1 - \ln(x^2)\bigr),
+\end{align*}
+which extends continuously to $x = 0$ and by parity to all $x \in \R$. Taking expectations for $L$ (with $\E[L^2] = 1$ and $\E[\cos(Lt)] = \prod_{i=1}^d \cos(a_i t)$) and for $Z \sim \mathcal{N}(0, 1)$ (with $\E[Z^2] = 1$ and $\E[\cos(Zt)] = e^{-t^2/2}$), and applying Fubini's theorem to the absolutely integrable difference, we obtain
+\[
+  \frac{1}{4}\bigl(\gamma_* - \Ent(L^2)\bigr) \;=\; \E[\Psi(L)] - \E[\Psi(Z)] \;=\; \int_0^\infty \frac{e^{-t^2/2} - \prod_{i=1}^d \cos(a_i t)}{t^3}\,dt.
+\]
+Multiplying by $4$ completes the proof.
+\end{proof}
+
+\begin{proposition}[Case 1: $\max_i a_i^2 \ge 1/2$]\label{prop:case1}
+If $a \in \mathbb{S}^{d-1}$ satisfies $s := \max_{1 \le i \le d} a_i^2 \ge 1/2$, then $\gamma_* - \Ent(L^2) \ge \frac{1}{50}\|a\|_4^4$.
+\end{proposition}
+
+\begin{proof}
+By symmetry and sign invariance we may assume $a_1 = \sqrt{s} \in [2^{-1/2}, 1]$ and write $L = \sqrt{s}\,r_1 + R$, where $R := \sum_{i=2}^d a_i r_i$ (with the empty sum $R := 0$ when $d = 1$) is independent of $r_1$ and satisfies $\E[R^2] = 1 - s$. Averaging over $r_1 \in \{-1, 1\}$ conditional on $R$ gives $\Ent(L^2) = \E[\Phi_s(R^2)]$, where for $y \ge 0$,
+\[
+  \Phi_s(y) \;:=\; \frac{1}{2}\Bigl[(\sqrt{s} + \sqrt{y})^2 \ln\bigl((\sqrt{s} + \sqrt{y})^2\bigr) + (\sqrt{s} - \sqrt{y})^2 \ln\bigl((\sqrt{s} - \sqrt{y})^2\bigr)\Bigr].
+\]
+Setting $w := y/s \ge 0$ and factoring out $s$ gives the exact scaling identity
+\[
+  \Phi_s(s w) \;=\; s\,\Phi_1(w) + (s + y)\ln s,
+\]
+so taking expectations (using $\E[s + R^2] = 1$) yields
+\begin{equation}\label{eq:case1-scaling}
+  \Ent(L^2) \;=\; \ln s + s\,\E\bigl[\Phi_1(W)\bigr], \qquad W := \frac{R^2}{s}.
+\end{equation}
+We compute the derivatives of $\Phi_1$ on $(0, \infty)$ using $x = \sqrt{w}$:
+\[
+  \Phi_1'(w) \;=\; 1 + \ln|1 - w| + \frac{1}{\sqrt{w}}\ln\left|\frac{1 + \sqrt{w}}{1 - \sqrt{w}}\right| \qquad (w > 0, w \neq 1),
+\]
+with continuous limits $\Phi_1'(0) = 3$ and $\Phi_1'(1) = 1 + 2\ln 2$ (rewriting $\ln|1 - w| + w^{-1/2}\ln\frac{1+\sqrt{w}}{|1-\sqrt{w}|} = (1 - w^{-1/2})\ln|1-\sqrt{w}| + (1 + w^{-1/2})\ln(1+\sqrt{w})$), so $\Phi_1 \in C^1([0, \infty))$. For $w \in (0, \infty) \setminus \{1\}$,
+\[
+  \Phi_1''(w) \;=\; \frac{1}{w} - \frac{1}{2 w^{3/2}}\ln\left|\frac{1 + \sqrt{w}}{1 - \sqrt{w}}\right| \;<\; \frac{1}{w}.
+\]
+Setting $z = w^{-1/2} \in (0, 1)$ for $w > 1$, $\Phi_1''(w) = w^{-1}(1 - \frac{z}{2}\ln\frac{1+z}{1-z})$ vanishes at a unique inflection point $w_0 \in (1.43, 1.44)$ (verified directly: $\Phi_1''(1.43) < 0 < \Phi_1''(1.44)$), with $\Phi_1''(w) < 0$ on $(0, w_0)\setminus\{1\}$ and $0 < \Phi_1''(w) < 1/w$ on $(w_0, \infty)$.
+
+Consider the explicit cubic polynomial
+\[
+  Q(w) \;:=\; \frac{6}{25} + \frac{507}{200} w + \frac{1}{100} w^2 + \frac{1}{500} w^3 \;=\; 0.24 + 2.535 w + 0.01 w^2 + 0.002 w^3,
+\]
+and set $D(w) := Q(w) - \Phi_1(w)$. We prove $D(w) > 0$ for all $w \ge 0$ in three regimes:
+\begin{enumerate}[nosep,label=(\roman*)]
+  \item \emph{$w \in [0, w_0]$:} Since $Q''(w) = 0.02 + 0.012 w > 0$ and $\Phi_1''(w) < 0$ on $(0, w_0)\setminus\{1\}$ while $D \in C^1([0, w_0])$, $D$ is strictly convex on $[0, w_0]$. Evaluating at $w_1 = 0.87$ and $w_2 = 0.88$ gives $D'(0.87) \approx -0.003095 < 0 < 0.006554 \approx D'(0.88)$, so the unique minimizer on $[0, w_0]$ lies in $(0.87, 0.88)$. By convexity,
+  \[
+    \min_{w \in [0, w_0]} D(w) \;\ge\; D(0.87) + D'(0.87)(0.88 - 0.87) \;\approx\; 0.005102 - 0.000031 \;=\; 0.005071 \;>\; 0.
+  \]
+  Moreover, since $D$ is increasing on $[0.88, w_0]$ and $w_0 > 1.43$, $D(w_0) \ge D(1.43) \approx 0.161 > 0.16$.
+  \item \emph{$w \in [w_0, 9]$:} On every subinterval $[a, b] \subseteq [w_0, 9]$, $\Phi_1''(w) \ge 0$ implies $D''(w) \le Q''(w) \le Q''(b) =: K$. Thus $w \mapsto D(w) - \frac{K}{2}(w - a)(w - b)$ is concave on $[a, b]$, yielding the lower bound $D(w) \ge \min(D(a), D(b)) - \frac{K}{8}(b - a)^2$. Applying this on $[w_0, 4]$ (width $< 2.57$, $K = 0.068$), $[4, 7]$ ($K = 0.104$), and $[7, 9]$ ($K = 0.128$) gives:
+  \begin{align*}
+    \min_{[w_0, 4]} D &\;\ge\; \min(0.16, 0.780) - \tfrac{0.068}{8}(2.57)^2 \;>\; 0.103 \;>\; 0, \\
+    \min_{[4, 7]} D &\;\ge\; \min(0.780, 0.618) - \tfrac{0.104}{8}(3)^2 \;>\; 0.501 \;>\; 0, \\
+    \min_{[7, 9]} D &\;\ge\; \min(0.618, 0.369) - \tfrac{0.128}{8}(2)^2 \;>\; 0.305 \;>\; 0.
+  \end{align*}
+  \item \emph{$w \in [9, \infty)$:} Since $\Phi_1''(w) < 1/w$, we have $D''(w) > 0.02 + 0.012 w - 1/w \ge 0.02 + 0.108 - 1/9 > 0.016 > 0$, so $D$ is strictly convex on $[9, \infty)$. Since $D'(11) \approx -0.009234 < 0 < 0.069562 \approx D'(12)$, convexity yields
+  \[
+    \min_{w \in [9, \infty)} D(w) \;\ge\; D(11) + D'(11)(12 - 11) \;\approx\; 0.237693 - 0.009234 \;=\; 0.228459 \;>\; 0.
+  \]
+\end{enumerate}
+Hence $\Phi_1(w) \le Q(w)$ for all $w \ge 0$.
+
+Now write $S_4 := \sum_{i=2}^d a_i^4 \ge 0$, so $\|a\|_4^4 = s^2 + S_4$. Direct multinomial expansion of $R = \sum_{i=2}^d a_i r_i$ yields the exact fourth moment and Gaussian-dominated sixth moment
+\[
+  \E[R^4] \;=\; 3(1 - s)^2 - 2 S_4, \qquad
+  \E[R^6] \;=\; \sum_{i \ge 2} a_i^6 + 15\sum_{\substack{i,j \ge 2 \\ i \neq j}} a_i^4 a_j^2 + 90\sum_{2 \le i < j < l} a_i^2 a_j^2 a_l^2 \;\le\; 15(1 - s)^3.
+\]
+Substituting $\Phi_1(W) \le Q(W)$ into~\eqref{eq:case1-scaling} with $c_0 = 0.24$, $c_1 = 2.535$, $c_2 = 0.01$, $c_3 = 0.002$ and adding $c_H \|a\|_4^4 = 0.02(s^2 + S_4)$ yields
+\begin{align*}
+  \Ent(L^2) + 0.02\|a\|_4^4 &\;\le\; \ln s + c_0 s + c_1(1 - s) + \frac{3 c_2(1 - s)^2}{s} + \frac{15 c_3(1 - s)^3}{s^2} \\
+  &\qquad + 0.02 s^2 + \left(0.02 - \frac{2 c_2}{s}\right) S_4.
+\end{align*}
+Because $2 c_2 = 0.02$ and $s \in [1/2, 1]$, the coefficient of $S_4$ satisfies $0.02(1 - 1/s) \le 0$, so the $S_4$ term is nonpositive and drops identically. Moreover, because $3 c_2 = 15 c_3 = 0.03$, the quadratic and cubic moment terms collapse into a single fraction:
+\[
+  0.03\frac{(1 - s)^2}{s} + 0.03\frac{(1 - s)^3}{s^2} \;=\; 0.03\frac{(1 - s)^2}{s^2}\bigl(s + (1 - s)\bigr) \;=\; 0.03\left(\frac{1 - s}{s}\right)^2.
+\]
+Denote the resulting upper bound by $G(s) := \ln s + 0.24 s + 2.535(1 - s) + 0.03\bigl(\frac{1-s}{s}\bigr)^2 + 0.02 s^2$. For every $s \in [1/2, 1]$,
+\begin{align*}
+  G'(s) &\;=\; \frac{1}{s} + 0.04 s - 2.295 - 0.06\frac{1 - s}{s^3} \\
+  &\;\le\; \max_{s \in \{1/2, 1\}}\left(\frac{1}{s} + 0.04 s\right) - 2.295 \;=\; 2.02 - 2.295 \;=\; -0.275 \;<\; 0,
+\end{align*}
+using convexity of $s \mapsto s^{-1} + 0.04 s$ on $[1/2, 1]$. Therefore $G$ is strictly decreasing on $[1/2, 1]$, and
+\[
+  \Ent(L^2) + 0.02\|a\|_4^4 \;\le\; G(1/2) \;=\; 1.4225 - \ln 2 \;<\; 2 - \gamma_{\mathrm{EM}} - \ln 2 \;=\; \gamma_*,
+\]
+since $\gamma_{\mathrm{EM}} < 0.5773 < 0.5775$.
+\end{proof}
+
+\begin{proposition}[Case 2: $\max_i a_i^2 \le 1/2$]\label{prop:case2}
+If $a \in \mathbb{S}^{d-1}$ satisfies $\max_{1 \le i \le d} a_i^2 \le 1/2$, then $\gamma_* - \Ent(L^2) \ge \frac{1}{50}\|a\|_4^4$.
+\end{proposition}
+
+\begin{proof}
+Dropping zero coordinates does not change $L$ or $\|a\|_4^4$, so assume $0 < a_i^2 \le 1/2$ for all $i \in [d]$ and set $p_i := a_i^{-2} \ge 2$. Since $\sum_{i=1}^d a_i^2 = 1$, weighted AM--GM yields pointwise for every $t > 0$,
+\[
+  \prod_{i=1}^d \cos(a_i t) \;\le\; \prod_{i=1}^d |\cos(a_i t)| \;=\; \prod_{i=1}^d \bigl(|\cos(a_i t)|^{p_i}\bigr)^{a_i^2} \;\le\; \sum_{i=1}^d a_i^2\,|\cos(a_i t)|^{p_i}.
+\]
+Substituting this bound into \Cref{lem:integral-id} and changing variables $v = |a_i| t$ in the $i$-th integral ($dt/t^3 = a_i^2\,dv/v^3$) gives
+\[
+  \gamma_* - \Ent(L^2) \;\ge\; \sum_{i=1}^d a_i^4\, J(p_i) \;\ge\; \Bigl(\inf_{p \ge 2} J(p)\Bigr)\|a\|_4^4, \qquad
+  J(p) \;:=\; 4 \int_0^\infty \frac{e^{-p v^2/2} - |\cos v|^p}{v^3}\,dv.
+\]
+Splitting the integral at $v = \pi/2$ and dropping the positive Gaussian tail $4\int_{\pi/2}^\infty e^{-p v^2/2} v^{-3}\,dv > 0$, we obtain $J(p) > A(p) - B_{\cos}(p)$, where
+\[
+  A(p) \;:=\; 4\int_0^{\pi/2} \frac{e^{-p v^2/2} - (\cos v)^p}{v^3}\,dv, \qquad
+  B_{\cos}(p) \;:=\; 4\int_{\pi/2}^\infty \frac{|\cos v|^p}{v^3}\,dv.
+\]
+For every integer $m \ge 1$, two integrations by parts yield $\int_{\pi/2}^\infty \frac{\cos(2mv)}{v^3}\,dv = \frac{2(-1)^m}{\pi^2} + 2m^2 \Ci(m\pi)$. Expanding $\cos^2 v = \frac{1 + \cos 2v}{2}$ and $\cos^4 v = \frac{3 + 4\cos 2v + \cos 4v}{8}$ cancels all $\pi^{-2}$ boundary terms identically, yielding the exact closed forms
+\[
+  B_{\cos}(2) \;=\; 4\Ci(\pi) \;\approx\; 0.29467165, \qquad
+  B_{\cos}(4) \;=\; 4\bigl(\Ci(\pi) + \Ci(2\pi)\bigr) \;\approx\; 0.20442900.
+\]
+By H\"older's inequality on $(\pi/2, \infty)$ with measure $4 v^{-3}\,dv$, for every $p \in [2, 4]$ with $\theta := (p - 2)/2 \in [0, 1]$,
+\[
+  B_{\cos}(p) \;\le\; B_{\cos}(2)^{1 - \theta}\, B_{\cos}(4)^{\theta},
+\]
+and $p \mapsto B_{\cos}(p)$ is strictly decreasing on $[2, \infty)$.
+
+For $A(p)$, we use two monotone lower bounds:
+\begin{enumerate}[nosep,label=(\roman*)]
+  \item \emph{Compact-box bound for $p \in [p_0, p_1]$:} Let $g(v) := e^{v^2/2}\cos v$ on $[0, \pi/2]$. Since $(\ln g)'(v) = v - \tan v < 0$ on $(0, \pi/2)$, $g$ is strictly decreasing with $g(v) \in [0, 1]$. Hence for all $p \in [p_0, p_1]$ and $v \in (0, \pi/2]$,
+  \[
+    e^{-p v^2/2} - (\cos v)^p \;=\; e^{-p v^2/2}\bigl(1 - g(v)^p\bigr) \;\ge\; e^{-p_1 v^2/2}\bigl(1 - g(v)^{p_0}\bigr),
+  \]
+  giving $A(p) \ge I_{\mathrm{box}}(p_0, p_1) := 4\int_0^{\pi/2} e^{-p_1 v^2/2}(1 - g(v)^{p_0}) v^{-3}\,dv$.
+  \item \emph{Uniform tail bound for $p \ge p_*$:} On $[0, \pi/2)$, $\frac{d}{dv}(\ln\cos v + \frac{v^2}{2} + \frac{v^4}{12}) = -\tan v + v + \frac{v^3}{3} \le 0$, so $(\cos v)^p \le e^{-p v^2/2 - p v^4/12}$. Substituting $u = \sqrt{p}\,v$ gives
+  \[
+    A(p) \;\ge\; A_{\mathrm{lb}}(p) \;:=\; 4\int_0^{\sqrt{p}\pi/2} \frac{e^{-u^2/2}\, p\bigl(1 - e^{-u^4/(12 p)}\bigr)}{u^3}\,du.
+  \]
+  Because $x \mapsto (1 - e^{-x})/x$ is strictly decreasing on $(0, \infty)$, the integrand $p(1 - e^{-u^4/(12p)})$ and the upper integration limit $\sqrt{p}\pi/2$ are both strictly increasing in $p$, so $A(p) \ge A_{\mathrm{lb}}(p_*)$ for all $p \ge p_*$.
+\end{enumerate}
+On every subinterval $[v_k, v_{k+1}] \subset (0, \pi/2]$, both $e^{-p_1 v^2/2}$ and $v^{-3}$ are strictly decreasing while $1 - g(v)^{p_0}$ is strictly increasing (and similarly in $A_{\mathrm{lb}}(p_*)$), so piecewise-monotone step sums provide rigorous lower bounds with zero quadrature assumptions. Certified in \texttt{scripts/verify\_constants.py} ($M = 4000$ subintervals, with alternating-series upper bounds for $\Ci(\pi)$ and $\Ci(2\pi)$), the three regimes covering $[2, \infty)$ satisfy:
+\begin{align*}
+  p \in [2, 2.25] &: \quad J(p) \;>\; I_{\mathrm{box}}(2, 2.25) - B_{\cos}(2)
+  \;\ge\; 0.317190 - 0.294672 \;=\; 0.022518 \;>\; 0.02, \\
+  p \in [2.25, 2.65] &: \quad J(p) \;>\; I_{\mathrm{box}}(2.25, 2.65) - B_{\cos}(2)^{7/8} B_{\cos}(4)^{1/8} \\
+  &\qquad\qquad \ge\; 0.304498 - 0.281507 \;=\; 0.022991 \;>\; 0.02, \\
+  p \in [2.65, \infty) &: \quad J(p) \;>\; A_{\mathrm{lb}}(2.65) - B_{\cos}(2)^{0.675} B_{\cos}(4)^{0.325} \\
+  &\qquad\qquad \ge\; 0.297145 - 0.261655 \;=\; 0.035490 \;>\; 0.02.
+\end{align*}
+Thus $\inf_{p \ge 2} J(p) > 0.02 = 1/50$, proving the proposition.
+\end{proof}
+
+\begin{proof}[Proof of \Cref{thm:haagerup-stability} and \Cref{cor:slice-stability}]
+\Cref{thm:haagerup-stability} follows immediately by combining \Cref{prop:case1} and \Cref{prop:case2}. For \Cref{cor:slice-stability}, apply \Cref{thm:haagerup-stability} to each normalized Rademacher sum $\tilde L_{r, s'}$ with coefficient vector $a_{r, s'}(j) = \hat v(j, s') / \sqrt{p_r(s')}$, whose $\ell^4$-norm fourth power is $\sum_{j \in B_r} \PP(S_r = j \mid S^{(-r)} = s')^2$. Averaging over $s' \sim \tilde p_r$ and $r \in [m]$ gives $\gamma_* - i_m(v) \ge \frac{1}{50}\mathcal{C}_m(v)$. For each $(r, s')$, Jensen's inequality (R\'enyi-$2$ entropy $\le$ Shannon entropy) yields $\sum_{j} \PP(S_r = j \mid s')^2 \ge \exp(-H(S_r \mid S^{(-r)} = s'))$. Averaging via convexity of $t \mapsto e^{-t}$ and applying the chain rule $\sum_{r=1}^m H(S_r \mid S^{(-r)}) \le \sum_{r=1}^m H(S_r \mid S_1, \dots, S_{r-1}) = H(S)$ gives $\mathcal{C}_m(v) \ge \exp(-\frac{1}{m}\sum_{r=1}^m H(S_r \mid S^{(-r)})) \ge e^{-H(S)/m}$.
+\end{proof}
+
+\section{Proof of \Cref{thm:bpss-breach}}
+
+\emph{Conceptual overview.} We first prove a self-contained $E$-linear telescoping bound $\widetilde F(m) - \widetilde F(m-1) \le E\gamma_*/(m-1)$ via an exact slice entropy identity, \Cref{thm:haagerup-stability}, and Han's inequality, together with the sharp base bound $\widetilde F(1) \le 2/e$. This immediately forces any $k$-partite form with $L^2$-energy $E \le 1 - \delta_0(m_0)$ below $\gamma_* k \ln k - \delta_0(m_0)\gamma_* k \ln k + O(k)$. When $E > 1 - \delta_0(m_0)$, Markov's inequality implies that almost every $m_0$-block restriction $f$ is $L^2$-close to its sign $h = \sgn(f)$, allowing the Kindler--Safra theorem to approximate $f$ by a degree-$\le m_0$ Boolean function $g$ whose top-level Fourier support has size at most $4^{m_0 - 1}$ by granularity, keeping $\widetilde F(m_0) = O(1)$ and saving the full $-\gamma_* k \ln m_0$ term.
+
+\begin{lemma}[Exact Slice Identity, Haagerup--Han Telescoping, and Base Bound]\label{lem:han-telescope}
+Let $u : Q \to [-1, 1]$ be a $k$-partite multilinear form with $E = \|u\|_2^2$. For $1 \le m \le k$, define the averaged per-coordinate entropy of $m$-block restrictions
+\[
+  \widetilde F(m) \;:=\; \frac{1}{m}\,\E_{|A| = m}\,\E_{x_{A^c}}\bigl[F(u_{A, x_{A^c}})\bigr],
+\]
+where $A$ is uniform over $\binom{[k]}{m}$ and $u_{A, x_{A^c}}(x_A) := u(x_A, x_{A^c})$. Then:
+\begin{enumerate}[nosep,label=(\roman*)]
+  \item For every $2 \le m \le k$, $\widetilde F(m) - \widetilde F(m - 1) \le \frac{E\,\gamma_*}{m - 1}$.
+  \item $\widetilde F(1) \le \frac{2}{e}$.
+  \item For all $1 \le m_0 \le k$, $\frac{F(u)}{k} = \widetilde F(k) \le \widetilde F(m_0) + E\,\gamma_*\,(H_{k-1} - H_{m_0-1})$, where $H_j := \sum_{t=1}^j \frac{1}{t}$ ($H_0 := 0$). In particular, $\frac{F(u)}{k} \le E\,\gamma_* H_{k-1} + \frac{2}{e}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+First fix any $m$-partite multilinear form $v : \prod_{r=1}^m \{-1, 1\}^{B_r} \to [-1, 1]$ ($m \ge 2$) with $W = \|v\|_2^2 > 0$ (if $W = 0$, all terms vanish). Fix $r \in [m]$ and let $v_{x_r}$ be the $(m-1)$-partite restriction obtained by fixing block $r$ to $x_r \in \{-1, 1\}^{B_r}$. For every $s' \in \mathcal{M}_{[m]\setminus\{r\}}$, $\widehat{v_{x_r}}(s') = L_{r, s'}(x_r) := \sum_{j \in B_r} \hat v(j, s') x^{(r)}_j$ satisfies $\E_{x_r}[L_{r, s'}^2] = p_r(s') := \sum_{j \in B_r} \hat v(j, s')^2$. Writing $L_{r, s'}^2 = p_r(s')\tilde L_{r, s'}^2$ whenever $p_r(s') > 0$ and summing over $s'$ gives the exact slice identity
+\[
+  \E_{x_r}\bigl[F(v_{x_r})\bigr] \;=\; \sum_{s'} p_r(s')\ln\frac{1}{p_r(s')} - W\,i_{m, r}(v).
+\]
+Let $S = (S_1, \dots, S_m)$ have law $p(s) = \hat v(s)^2 / W$. Since $S^{(-r)}$ has law $\tilde p_r(s') = p_r(s') / W$, we have $\sum_{s'} p_r(s')\ln(1/p_r(s')) = W H(S^{(-r)}) + W\ln(1/W)$ and $F(v) = W H(S) + W\ln(1/W)$. Summing over $r = 1, \dots, m$ and applying Han's inequality~\cite{Han1978}, $\sum_{r=1}^m H(S^{(-r)}) \ge (m - 1) H(S)$, gives
+\[
+  \sum_{r=1}^m \E_{x_r}\bigl[F(v_{x_r})\bigr] \;\ge\; (m - 1) F(v) + W\ln\frac{1}{W} - m W i_m(v) \;\ge\; (m - 1) F(v) - m W \gamma_*,
+\]
+where we used $W = \|v\|_2^2 \le \|v\|_\infty^2 \le 1$ (hence $W\ln(1/W) \ge 0$) and $i_m(v) \le \gamma_*$ from \Cref{thm:haagerup-stability}. Dividing by $m(m-1)$ yields
+\[
+  \frac{F(v)}{m} - \frac{1}{m}\sum_{r=1}^m \frac{\E_{x_r}[F(v_{x_r})]}{m - 1} \;\le\; \frac{W\,\gamma_*}{m - 1}.
+\]
+Applying this to $v = u_{A, x_{A^c}}$ and averaging over uniform $|A| = m$ and $x_{A^c}$ gives (i), since $(A \setminus \{r\}, (x_{A^c}, x_r))$ is uniformly distributed over size-$(m-1)$ subsets and external assignments, and $\E_{A, x_{A^c}}[\|u_{A, x_{A^c}}\|_2^2] = \|u\|_2^2 = E$.
+
+For (ii), any $1$-partite restriction $L(x) = \sum_{j=1}^N a_j x_j$ satisfies $\sum_{j=1}^N |a_j| = \|L\|_\infty \le 1$. If $w := \|L\|_2^2 = \sum_{j=1}^N a_j^2 = 0$, then $F(L) = 0$. Otherwise let $q_j := a_j^2 / w$. By Jensen's inequality on $\ln$,
+\[
+  \frac{1}{2} H(q) \;=\; \sum_{j=1}^N q_j \ln\bigl(q_j^{-1/2}\bigr) \;\le\; \ln\left(\sum_{j=1}^N q_j^{1/2}\right) \;=\; \ln\left(\frac{\sum_{j=1}^N |a_j|}{\sqrt{w}}\right) \;\le\; \frac{1}{2}\ln\frac{1}{w},
+\]
+so $H(q) \le \ln(1/w)$ and therefore $F(L) = w H(q) + w\ln(1/w) \le 2 w\ln(1/w) \le 2/e$. Averaging over $(A, x_{A^c})$ with $|A| = 1$ gives $\widetilde F(1) \le 2/e$. Part (iii) follows by summing (i) over $m = m_0 + 1, \dots, k$.
+\end{proof}
+
+\begin{lemma}[BPSS Subset-Jensen Entropy Bound]\label{lem:bpss-subset}
+There exists an absolute constant $C_0 \ge 1$ such that for every integer $m \ge 1$, every $m$-partite multilinear form $f : \prod_{r=1}^m \{-1, 1\}^{B_r} \to [-1, 1]$, and every subset $\mathcal{T} \subseteq \mathcal{M}_m$ with weight $\tilde\eta := \sum_{s \in \mathcal{T}} \hat f(s)^2 > 0$,
+\[
+  \sum_{s \in \mathcal{T}} \hat f(s)^2 \ln\frac{1}{\hat f(s)^2} \;\le\; (m + 1)\,\tilde\eta\,\left(\gamma_* \ln m + \ln\frac{C_0}{\tilde\eta}\right).
+\]
+\end{lemma}
+
+\begin{proof}
+By the real multilinear Bohnenblust--Hille inequality~\eqref{eq:bpss-bh} of Bayart, Pellegrino, and Seoane-Sep\'ulveda~\cite{BPSS2014}, raising both sides to the power $\frac{2m}{m+1} \in [1, 2)$ yields an absolute constant $C_0 = \max(1, C_1^2)$ such that
+\[
+  \sum_{s \in \mathcal{T}} |\hat f(s)|^{\frac{2m}{m+1}} \;\le\; \sum_{s \in \mathcal{M}_m} |\hat f(s)|^{\frac{2m}{m+1}} \;\le\; C_0\, m^{\frac{m}{m+1}\gamma_*} \;\le\; C_0\, m^{\gamma_*}.
+\]
+Let $q(s) := \hat f(s)^2 / \tilde\eta$ on $\mathcal{T}$. By Jensen's inequality on $\ln$,
+\begin{align*}
+  \frac{1}{m + 1} H(q) &\;=\; \sum_{s \in \mathcal{T}} q(s)\ln\bigl(q(s)^{-\frac{1}{m+1}}\bigr)
+  \;\le\; \ln\left(\tilde\eta^{-\frac{m}{m+1}} \sum_{s \in \mathcal{T}} |\hat f(s)|^{\frac{2m}{m+1}}\right) \\
+  &\;\le\; \gamma_* \ln m + \ln C_0 + \frac{m}{m+1}\ln\frac{1}{\tilde\eta}.
+\end{align*}
+Multiplying by $(m + 1)\tilde\eta$ and adding $\tilde\eta\ln(1/\tilde\eta)$ gives
+\[
+  \sum_{s \in \mathcal{T}} \hat f(s)^2 \ln\frac{1}{\hat f(s)^2} \;=\; \tilde\eta H(q) + \tilde\eta\ln\frac{1}{\tilde\eta} \;\le\; (m + 1)\tilde\eta\left(\gamma_* \ln m + \ln\frac{C_0}{\tilde\eta}\right). \qedhere
+\]
+\end{proof}
+
+\begin{lemma}[Top-Degree Fourier Granularity]\label{lem:granularity}
+Let $m_0 \ge 1$ and let $g : \{-1, 1\}^M \to \{-1, 1\}$ be any Boolean function of Fourier degree at most $m_0$ (not necessarily $m_0$-partite). Then for every $S \subseteq [M]$ with $|S| = m_0$, we have $2^{m_0 - 1}\hat g(S) \in \Z$. Consequently, for any subset $\mathcal{M} \subseteq \binom{[M]}{m_0}$, the support $\mathcal{S}_0 := \{S \in \mathcal{M} : \hat g(S) \neq 0\}$ satisfies $|\mathcal{S}_0| \le 4^{m_0 - 1}$.
+\end{lemma}
+
+\begin{proof}
+Fix $S \subseteq [M]$ with $|S| = m_0$, and let $g_1 : \{-1, 1\}^S \to \{-1, 1\}$ be the restriction of $g$ obtained by setting every coordinate $j \notin S$ to $+1$. Then
+\[
+  \widehat{g_1}(S) \;=\; \sum_{T \subseteq [M] \setminus S} \hat g(S \cup T) \;=\; \hat g(S),
+\]
+because every term with $T \neq \emptyset$ has $|S \cup T| > m_0 \ge \deg(g)$ and therefore vanishes. On the other hand,
+\[
+  \hat g(S) \;=\; \widehat{g_1}(S) \;=\; \frac{1}{2^{m_0}} \sum_{y \in \{-1, 1\}^S} g_1(y)\chi_S(y).
+\]
+Since each of the $2^{m_0}$ summands lies in $\{-1, +1\}$ (odd) and $2^{m_0}$ is even (as $m_0 \ge 1$), the sum is an even integer; dividing by $2^{m_0}$ yields $2^{m_0 - 1}\hat g(S) \in \Z$. Thus every $S \in \mathcal{S}_0$ satisfies $\hat g(S)^2 \ge 4^{-(m_0 - 1)}$, and Parseval gives $1 = \|g\|_2^2 \ge \sum_{S \in \mathcal{S}_0} \hat g(S)^2 \ge |\mathcal{S}_0|\, 4^{-(m_0 - 1)}$, whence $|\mathcal{S}_0| \le 4^{m_0 - 1}$.
+\end{proof}
+
+\begin{proof}[Proof of \Cref{thm:bpss-breach}]
+Recall the Kindler--Safra low-degree Boolean structure theorem~\cite{KindlerSafra2002,KellerKlein2020} (see also~\cite{NisanSzegedy1994,ODonnell2014}): for every integer $m \ge 1$, there exist constants $\varepsilon_{\mathrm{KS}}(m) \in (0, 1)$, $C_{\mathrm{KS}}(m) \ge 1$, and $J_{\mathrm{KS}}(m) \ge 1$ such that every Boolean function $h : \{-1, 1\}^M \to \{-1, 1\}$ satisfying $W^{> m}(h) := \sum_{|S| > m} \hat h(S)^2 \le \varepsilon \le \varepsilon_{\mathrm{KS}}(m)$ admits a Boolean $J_{\mathrm{KS}}(m)$-junta $g : \{-1, 1\}^M \to \{-1, 1\}$ with $\deg(g) \le m$ and $\|h - g\|_2^2 \le C_{\mathrm{KS}}(m)\varepsilon$. (Note that even from the junta-only formulation without $\deg(g) \le m$, granularity $2^{J_{\mathrm{KS}}(m)-1}\hat g(S) \in \Z$ forces $W^{>m}(g) = 0$ automatically once $\sqrt{\varepsilon} + \sqrt{C_{\mathrm{KS}}(m)\varepsilon} < 2^{-(J_{\mathrm{KS}}(m)-1)}$.)
+
+For each integer $m \ge 2$, define the strictly positive parameters
+\[
+  \varepsilon(m) \;:=\; \min\!\left(\varepsilon_{\mathrm{KS}}(m),\; \frac{1}{e\,m^2\bigl(1 + \sqrt{C_{\mathrm{KS}}(m)}\bigr)^2}\right), \qquad
+  \delta_0(m) \;:=\; \frac{\varepsilon(m)}{(\ln m)^2} \;\in\; (0, 1).
+\]
+For each integer $k \ge 1$, define $m_0(k) \in \{1, \dots, k\}$ to be the largest integer $m \in \{2, \dots, k\}$ satisfying $\delta_0(m)\ln k \ge \ln m$, or $m_0(k) := 1$ if no such $m$ exists. Because $\delta_0(m) > 0$ depends only on $m$ while $\ln k \to \infty$, we have $m_0(k)$ nondecreasing and $\lim_{k \to \infty} m_0(k) = \infty$.
+
+Fix $k \ge 1$ and a $k$-partite multilinear form $u : \prod_{r=1}^k \{-1, 1\}^{B_r} \to [-1, 1]$ with $E = \|u\|_2^2$. If $m_0(k) = 1$, then $\ln m_0(k) = 0$ and \Cref{lem:han-telescope}(iii) directly yields (using $H_{k-1} \le \ln k + 1$ for all $k \ge 1$)
+\[
+  \frac{F(u)}{k} \;\le\; \gamma_* H_{k-1} + \frac{2}{e} \;\le\; \gamma_* \ln k + \gamma_* + \frac{2}{e}.
+\]
+Assume henceforth that $m_0 := m_0(k) \ge 2$, so $\delta_0(m_0)\ln k \ge \ln m_0$. We split into two cases.
+
+\medskip
+\noindent\textbf{Case 1: $E \le 1 - \delta_0(m_0)$.}
+By \Cref{lem:han-telescope}(iii) and $H_{k-1} \le \ln k + 1$,
+\[
+  \frac{F(u)}{k} \;\le\; (1 - \delta_0(m_0))\gamma_*(\ln k + 1) + \frac{2}{e}
+  \;\le\; \gamma_* \ln k - \delta_0(m_0)\gamma_* \ln k + \gamma_* + \frac{2}{e}
+  \;\le\; \gamma_* \ln k - \gamma_* \ln m_0 + \gamma_* + \frac{2}{e}.
+\]
+
+\medskip
+\noindent\textbf{Case 2: $E > 1 - \delta_0(m_0)$.}
+By \Cref{lem:han-telescope}(iii) and $H_{k-1} - H_{m_0 - 1} = \sum_{j=m_0}^{k-1} \frac{1}{j} \le \frac{1}{m_0} + \int_{m_0}^{k-1} \frac{dx}{x} \le \ln\frac{k}{m_0} + \frac{1}{m_0}$,
+\begin{equation}\label{eq:case2-tele}
+  \frac{F(u)}{k} \;\le\; \gamma_* \ln k - \gamma_* \ln m_0 + \frac{\gamma_*}{m_0} + \widetilde F(m_0).
+\end{equation}
+We bound $\widetilde F(m_0) = \E_{A, x_{A^c}}[F(u_{A, x_{A^c}})/m_0]$. For each pair $(A, x_{A^c})$ with $|A| = m_0$, write $f := u_{A, x_{A^c}} : \{-1, 1\}^{M_A} \to [-1, 1]$ ($M_A := \sum_{r \in A} |B_r|$) and $w(f) := \|f\|_2^2 \in [0, 1]$. Since $\E[1 - w(f)] = 1 - E < \delta_0(m_0)$, Markov's inequality bounds the probability of the bad event $\mathcal{B} := \{w(f) < 1 - \varepsilon(m_0)\}$ by
+\[
+  \PP(\mathcal{B}) \;\le\; \frac{\delta_0(m_0)}{\varepsilon(m_0)} \;=\; \frac{1}{(\ln m_0)^2}.
+\]
+On every bad slice $f \in \mathcal{B}$, \Cref{lem:han-telescope}(iii) gives $F(f)/m_0 \le \gamma_*(\ln m_0 + 1) + 2/e$, so the total bad-slice contribution to $\widetilde F(m_0)$ is at most
+\[
+  \PP(\mathcal{B})\left(\gamma_* \ln m_0 + \gamma_* + \frac{2}{e}\right) \;\le\; \frac{\gamma_*}{\ln m_0} + \frac{\gamma_* + 2/e}{(\ln m_0)^2}.
+\]
+
+Now fix any good slice $f \notin \mathcal{B}$, so $w(f) = \|f\|_2^2 \ge 1 - \varepsilon(m_0)$, and define the Boolean sign function $h(x) := \sgn(f(x)) \in \{-1, 1\}$ (with $\sgn(0) := +1$). Since $|f(x)| \in [0, 1]$ pointwise,
+\[
+  (h(x) - f(x))^2 \;=\; (1 - |f(x)|)^2 \;\le\; (1 - |f(x)|)(1 + |f(x)|) \;=\; 1 - f(x)^2,
+\]
+and averaging over $x$ yields $\|h - f\|_2^2 \le 1 - w(f) \le \varepsilon(m_0)$. Because $f$ is $m_0$-partite multilinear, $\deg(f) \le m_0$, so Parseval gives
+\[
+  W^{> m_0}(h) \;=\; \sum_{|S| > m_0} \bigl(\hat h(S) - \hat f(S)\bigr)^2 \;\le\; \|h - f\|_2^2 \;\le\; \varepsilon(m_0) \;\le\; \varepsilon_{\mathrm{KS}}(m_0).
+\]
+Applying the Kindler--Safra theorem supplies a Boolean function $g : \{-1, 1\}^{M_A} \to \{-1, 1\}$ of degree at most $m_0$ with $\|h - g\|_2^2 \le C_{\mathrm{KS}}(m_0)\varepsilon(m_0)$. By the $L^2$ triangle inequality,
+\[
+  \|f - g\|_2^2 \;\le\; \bigl(\|f - h\|_2 + \|h - g\|_2\bigr)^2 \;\le\; \bigl(1 + \sqrt{C_{\mathrm{KS}}(m_0)}\bigr)^2 \varepsilon(m_0) \;=:\; \eta \;\le\; \frac{1}{e\, m_0^2}.
+\]
+Let $\mathcal{S}_0 := \{s \in \mathcal{M}_A : \hat g(s) \neq 0\}$ and $\mathcal{S}_0^c := \mathcal{M}_A \setminus \mathcal{S}_0$. By \Cref{lem:granularity}, $|\mathcal{S}_0| \le 4^{m_0 - 1}$. We split $F(f)$ over $\mathcal{S}_0$ and $\mathcal{S}_0^c$:
+\begin{itemize}[nosep]
+  \item \emph{On $\mathcal{S}_0$:} Set $W_0 := \sum_{s \in \mathcal{S}_0} \hat f(s)^2 \in [0, 1]$. If $W_0 > 0$, letting $q_0(s) = \hat f(s)^2 / W_0$ gives
+  \[
+    \sum_{s \in \mathcal{S}_0} \hat f(s)^2 \ln\frac{1}{\hat f(s)^2} \;=\; W_0 H(q_0) + W_0\ln\frac{1}{W_0} \;\le\; \ln|\mathcal{S}_0| + \frac{1}{e} \;\le\; (2\ln 2)\,m_0 + \frac{1}{e}.
+  \]
+  \item \emph{On $\mathcal{S}_0^c$:} Set $\tilde\eta := \sum_{s \in \mathcal{S}_0^c} \hat f(s)^2$ (if $\tilde\eta = 0$, the sum over $\mathcal{S}_0^c$ vanishes). Since $\hat g(s) = 0$ for every $s \in \mathcal{S}_0^c$, Parseval yields $\tilde\eta \le \|f - g\|_2^2 \le \eta \le \frac{1}{e m_0^2} \le \frac{C_0}{e}$ (as $C_0 \ge 1$). Because $t \mapsto t\ln(C_0 / t)$ is increasing on $(0, C_0/e]$, \Cref{lem:bpss-subset} gives (with $(m_0 + 1)/m_0 \le 2$)
+  \[
+    \frac{1}{m_0}\sum_{s \in \mathcal{S}_0^c} \hat f(s)^2 \ln\frac{1}{\hat f(s)^2} \;\le\; 2\tilde\eta\left(\gamma_* \ln m_0 + \ln\frac{C_0}{\tilde\eta}\right) \;\le\; \frac{2}{e m_0^2}\bigl(\gamma_*\ln m_0 + \ln(e C_0 m_0^2)\bigr).
+  \]
+\end{itemize}
+Combining the good-slice and bad-slice estimates yields an absolute constant $C_{\mathrm{rem}}$ (depending only on $C_0$, and in fact converging to $2\ln 2$ as $m_0 \to \infty$) such that $\widetilde F(m_0) + \gamma_*/m_0 \le C_{\mathrm{rem}}$ for all $m_0 \ge 2$. Substituting this into~\eqref{eq:case2-tele} and taking $C := \max(C_{\mathrm{rem}}, \gamma_* + 2/e)$ closes both cases uniformly for all $k \ge 1$.
+
+Finally, if $\varepsilon_{\mathrm{KS}}(m) = e^{-O(m)}$ and $C_{\mathrm{KS}}(m) = e^{O(m)}$ (as in~\cite{KellerKlein2020}), then $\delta_0(m) \ge e^{-A m}$ for a constant $A > 0$. Taking $m = \lfloor \frac{1}{2A}\ln\ln k \rfloor$ satisfies $\delta_0(m)\ln k \ge (\ln k)^{1/2} \ge \ln m$ for all sufficiently large $k$, giving $m_0(k) = \Omega(\ln\ln k)$ and $\gamma_* k \ln m_0(k) = \gamma_* k \ln\ln\ln k - O(k)$.
+\end{proof}
+
+\begin{remark}[Independence of the $\mathcal{S}_0^c$ step from BPSS]\label{rem:no-bpss-s0c}
+In Case 2 of \Cref{thm:bpss-breach}, \Cref{lem:bpss-subset} is used only to control the small tail $\tilde\eta \le \eta$ on $\mathcal{S}_0^c$ at the slowly growing scale $m_0(k)$. Replacing BPSS~\cite{BPSS2014} in \Cref{lem:bpss-subset} by the elementary $2^{m_0/2}$ multilinear Bohnenblust--Hille bound merely replaces $\gamma_* \ln m_0$ by $m_0 \ln 2$, which is equally absorbed by choosing $\eta \le (e m_0^3)^{-1}$ without changing the $\Omega(\ln\ln k)$ rate of $m_0(k)$ or the leading $-\gamma_* k \ln\ln\ln k$ improvement.
+\end{remark}
+
+\section{Proof of \Cref{prop:fei-to-multilinear} and Reproducible Verification}
+
+\emph{Conceptual overview.} We lift the Boolean FEI inequality to bounded real $k$-partite forms by adding $3\|u\|_2^2$ to $F(u)$, turning each term $t^2\ln(1/t^2) + 3t^2$ into a globally convex $C^1$ function on $[-1, 1]$. Representing $u$ as the expectation of its uniform random threshold sign $g_\theta$ transfers the entropy via Jensen's inequality while matching $\E_\theta[I(g_\theta)]$ to the total variation $\TV(u)$. Block-linearity of $u$ bounds each block's coordinate variation by $\|u\|_\infty \le 1$, giving $\TV(u) \le k$.
+
+\begin{proof}[Proof of \Cref{prop:fei-to-multilinear}]
+Define $\psi(t) := t^2 \ln(1/t^2) + 3 t^2$ for $t \in [-1, 1]$ (with $\psi(0) = 0$). Then $\psi \in C^1([-1, 1])$ with $\psi'(t) = -2t\ln(t^2) + 4t$ and $\psi''(t) = -4\ln|t| \ge 0$ on $[-1, 1] \setminus \{0\}$, so $\psi$ is convex on $[-1, 1]$.
+
+Let $\theta \sim \mathrm{Unif}(-1, 1)$ and set $g_\theta(x) := \mathbf{1}[u(x) > \theta] - \mathbf{1}[u(x) \le \theta] \in \{-1, 1\}$. For every $x \in Q$, $\E_\theta[g_\theta(x)] = u(x)$, hence $\hat u(S) = \E_\theta[\widehat{g_\theta}(S)]$ for every subset $S$ of the ambient coordinate set $V := \bigsqcup_{r=1}^k B_r$. For every $i \in V$ and $x \in Q$, $g_\theta(x) \neq g_\theta(x^{\oplus i})$ occurs precisely when $\theta$ lies between $u(x)$ and $u(x^{\oplus i})$, an event of probability $\frac{1}{2}|u(x) - u(x^{\oplus i})| = |D_i u(x)|$; therefore $\E_\theta[I(g_\theta)] = \sum_{i \in V} \E_x[|D_i u(x)|] = \TV(u)$.
+
+Because $u$ is $k$-partite multilinear, holding $x^{(-r)}$ fixed makes $x^{(r)} \mapsto u(x^{(r)}, x^{(-r)})$ a linear form in $x^{(r)} \in \{-1, 1\}^{B_r}$, so for every $r \in [k]$ and every $x \in Q$,
+\[
+  \sum_{j \in B_r} |D_{r, j} u(x)| \;=\; \max_{z^{(r)} \in \{-1, 1\}^{B_r}} \bigl|u(z^{(r)}, x^{(-r)})\bigr| \;\le\; \|u\|_\infty \;\le\; 1.
+\]
+Summing over $r = 1, \dots, k$ and averaging over $x$ yields $\E_\theta[I(g_\theta)] = \TV(u) \le k$. Finally, applying Jensen's inequality to $\psi$ on every $S \subseteq V$ and using Parseval $\|g_\theta\|_2^2 \equiv 1$ gives
+\begin{align*}
+  F(u) + 3\|u\|_2^2 &\;=\; \sum_{S \subseteq V} \psi(\hat u(S)) \;\le\; \E_\theta\!\left[\sum_{S \subseteq V} \psi(\widehat{g_\theta}(S))\right] \\
+  &\;=\; \E_\theta\bigl[H(\widehat{g_\theta}^2)\bigr] + 3 \;\le\; C_*\,\E_\theta[I(g_\theta)] + 3 \;\le\; C_* k + 3.
+\end{align*}
+Subtracting $3\|u\|_2^2$ concludes the proof.
+\end{proof}
+
+\subsection{Reproducible Verification}
+The companion Python~3 script \texttt{scripts/verify\_constants.py} (invoked by \texttt{./scripts/verify.sh} with no external dependencies) deterministically certifies:
+\begin{enumerate}[nosep]
+  \item all 7 rational checkpoints, convexity/concavity bounds, and monotonicity of $G(s)$ for \Cref{prop:case1} ($c_H = 1/50$);
+  \item alternating-series enclosures for $\Ci(\pi)$ and $\Ci(2\pi)$ together with $M = 4000$ monotone step-function lower bounds for $I_{\mathrm{box}}$ and $A_{\mathrm{lb}}$ in \Cref{prop:case2};
+  \item exact evaluations of $(\gamma_* - \Ent(L^2))/\|a\|_4^4$ across $312$ deterministic Rademacher vectors ($d \le 12$) and the tightness witness $a = (2^{-1/2}, 2^{-1/2})$;
+  \item the base bound $\widetilde F(1) \le 2/e$ with $L_2, L_3$, and exact $3$-partite slice identities, Han telescoping, \Cref{cor:slice-stability}, and \Cref{prop:fei-to-multilinear} on $h_2$ and random $k$-partite forms.
+\end{enumerate}
+
+\begin{thebibliography}{99}
+
+\bibitem{BPSS2014}
+F.~Bayart, D.~Pellegrino, and J.~B.~Seoane-Sep\'ulveda,
+\emph{The Bohr radius of the $n$-dimensional polydisk is equivalent to $\sqrt{(\log n)/n}$},
+Adv. Math. \textbf{264} (2014), 726--746.
+
+\bibitem{EskenazisNayarTkocz2024}
+A.~Eskenazis, P.~Nayar, and T.~Tkocz,
+\emph{Distributional stability of the Szarek and Ball inequalities},
+Math. Ann. \textbf{389} (2024), no.~2, 1161--1185.
+
+\bibitem{FriedgutKalai1996}
+E.~Friedgut and G.~Kalai,
+\emph{Every monotone graph property has a sharp threshold},
+Proc. Amer. Math. Soc. \textbf{124} (1996), no.~10, 2993--3002.
+
+\bibitem{Haagerup1981}
+U.~Haagerup,
+\emph{The best constants in the Khintchine inequality},
+Studia Math. \textbf{70} (1981), no.~3, 231--283.
+
+\bibitem{Han1978}
+T.~S.~Han,
+\emph{Nonnegative entropy measures of multivariate symmetric correlations},
+Inform. and Control \textbf{36} (1978), no.~2, 133--156.
+
+\bibitem{Jakimiuk2026}
+J.~Jakimiuk,
+\emph{Stability of Khintchine inequalities with optimal constants between the second and the $p$-th moment for $p \ge 3$},
+Bernoulli (2026), \texttt{arXiv:2503.07001}.
+
+\bibitem{KellerKlein2020}
+N.~Keller and O.~Klein,
+\emph{A structure theorem for almost low-degree functions on the slice},
+Israel J. Math. \textbf{240} (2020), 179--221.
+
+\bibitem{KindlerSafra2002}
+G.~Kindler and S.~Safra,
+\emph{Noise-resistant Boolean functions are juntas},
+manuscript, 2002; see also G.~Kindler, \emph{Property Testing, PCP, and Juntas}, Ph.D.\ thesis, Tel Aviv University, 2003.
+
+\bibitem{NazarovPodkorytov2000}
+F.~Nazarov and A.~Podkorytov,
+\emph{Ball, Haagerup, and distribution functions},
+in \emph{Complex Analysis, Operators, and Related Topics}, Oper. Theory Adv. Appl., vol.~113, Birkh\"auser, Basel, 2000, pp.~247--267.
+
+\bibitem{NisanSzegedy1994}
+N.~Nisan and M.~Szegedy,
+\emph{On the degree of Boolean functions as real polynomials},
+Comput. Complexity \textbf{4} (1994), no.~4, 301--313.
+
+\bibitem{ODonnell2014}
+R.~O'Donnell,
+\emph{Analysis of Boolean Functions},
+Cambridge University Press, Cambridge, 2014.
+
+\end{thebibliography}
+
+\end{document}
